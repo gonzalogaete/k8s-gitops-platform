@@ -1,0 +1,40 @@
+# Contexto privado de Claude: no se sube
+.claude/
+
+# Terraform (el .terraform.lock.hcl SÍ se sube)
+.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+*.tfplan
+
+# Kubernetes: kubeconfig generado por kind/terraform
+kubeconfig
+*.kubeconfig
+
+# Secretos en claro (solo se suben sellados con kubeseal)
+*.secret.yaml
+*-unsealed.yaml
+sealed-secrets-key*.yaml
+.env
+.env.*
+
+# Llaves de cosign (en CI se firma keyless)
+cosign.key
+
+# Go
+services/backend/bin/
+*.exe
+*.test
+*.out
+
+# Editor y sistema
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
