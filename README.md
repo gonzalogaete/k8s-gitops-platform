@@ -75,6 +75,17 @@ flowchart LR
 
 > En Windows con Docker Desktop sobre WSL2, WSL toma por defecto la mitad de la RAM del equipo. Para llegar a 8 GB, sube el límite en `%USERPROFILE%\.wslconfig` (por ejemplo `memory=10GB`) y reinicia con `wsl --shutdown`.
 
+## Limitaciones conocidas
+
+**`cilium connectivity test` da 81/82 en Docker Desktop sobre WSL2.** Todas las pruebas de red pasan; falla solo `check-log-errors`, porque cada agente de Cilium registra una vez:
+
+```
+Forcefully terminating sockets connected to deleted service backends not supported by underlying kernel
+... kernel CONFIG_INET_DIAG_DESTROY must be set
+```
+
+Los nodos de kind usan el kernel del host, y el kernel de WSL2 (6.6.87.1) no trae `CONFIG_INET_DIAG_DESTROY`. El efecto es que, al retirarse un pod de un Service, las conexiones abiertas hacia él se cierran por timeout en vez de al instante; el tráfico normal no se ve afectado. Desactivar `socketLB.terminatePodConnections` no evita el mensaje en Cilium 1.20.5. Se arregla usando un kernel de WSL2 compilado con esa opción (`kernel=` en `.wslconfig`); en Linux nativo el test debería pasar completo.
+
 ## Hoja de ruta
 
 - [x] Herramientas instaladas y estructura del repositorio
